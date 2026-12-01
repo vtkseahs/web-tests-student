@@ -97,3 +97,13 @@ git rev-parse HEAD
 - [Page Object — к практике по архитектуре](https://playwright.dev/docs/pom)
 - [Спецификация API Testboard — к лабораторной](https://testboard.avito.com/docs/swagger.json)
 - [Как сделать форк репозитория](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo)
+
+## Практика по архитектуре
+
+В `tests/practice/login.spec.js` два теста: ошибки пустой формы входа и email в профиле после входа через API. Для второго теста укажите `E2E_USER_EMAIL` и `E2E_USER_PASSWORD` в локальном `.env`.
+
+```bash
+npm test -- tests/practice -g 'пустая форма'
+npm test -- tests/practice -g 'вход через API'
+npm test -- tests/practice --repeat-each=3
+```
