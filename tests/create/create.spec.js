@@ -3,8 +3,13 @@ import { photo } from '../../helpers/advertisements.js';
 import { CreateAdPage } from '../../pages/createAdPage.js';
 import { CatalogPage } from '../../pages/catalogPage.js';
 import { AdPage } from '../../pages/adPage.js';
+import { MainPage } from '../../pages/mainPage.js';
+import { MyAdsPage } from '../../pages/myAdsPage.js';
+import { LoginPage } from '../../pages/loginPage.js';
 
 test('публикация объявления и поиск в каталоге', async ({ authedPage, createForm, submissions, ad }) => {
+  const mainPage = new MainPage(authedPage);
+  const myAds = new MyAdsPage(authedPage);
   const catalog = new CatalogPage(authedPage);
   const details = new AdPage(authedPage);
 
@@ -14,28 +19,28 @@ test('публикация объявления и поиск в каталог�
   await expect(authedPage).toHaveURL('/my/advertisements');
   expect(submissions, 'Количество запросов на публикацию').toHaveLength(1);
   const id = await submissions[0];
-  await catalog.open();
-  await catalog.openMyAds();
+
+  await mainPage.open();
+  await mainPage.openMyAds();
   await expect(authedPage).toHaveURL('/my/advertisements');
-  await expect(catalog.myAds.getByText(ad.title, { exact: true })).toBeVisible();
+  await expect(myAds.title(ad.title)).toBeVisible();
 
   await catalog.open();
   const results = await catalog.search(ad.title);
   expect(results, 'Выдача по уникальному названию').toEqual([
     expect.objectContaining({ id, title: ad.title }),
   ]);
-  await expect(catalog.cards).toHaveCount(1);
-  await expect(catalog.title(id)).toHaveText(ad.title);
-  await catalog.title(id).click();
+  await expect(catalog.cards.all).toHaveCount(1);
+  await expect(catalog.cards.title(id)).toHaveText(ad.title);
 
+  await catalog.cards.open(id);
   await expect(authedPage).toHaveURL(`/advertisements/${id}`);
   await expect(details.title).toHaveText(ad.title);
   await expect(details.description).toHaveText(ad.description);
   await expect(details.price).toHaveText(`${ad.price.toLocaleString('ru-RU')} ₽`);
   await expect(details.quantity).toHaveText(`В наличии ${ad.quantity} шт.`);
-  const image = details.photo(ad.title);
-  await expect(image).toBeVisible();
-  await expect.poll(() => image.evaluate(img => img.naturalWidth), {
+  await expect(details.photo(ad.title)).toBeVisible();
+  await expect.poll(() => details.photoWidth(ad.title), {
     message: 'Фотография объявления должна загрузиться',
   }).toBeGreaterThan(0);
 });
@@ -87,9 +92,10 @@ test('количество больше 100 блокирует публикац�
 
 test('гостя перенаправляет на страницу входа при создании объявления', async ({ page }) => {
   const createForm = new CreateAdPage(page);
+  const loginPage = new LoginPage(page);
 
   await createForm.open();
 
   await expect(page).toHaveURL('/auth/login');
-  await expect(createForm.loginHeading).toBeVisible();
+  await expect(loginPage.heading).toBeVisible();
 });

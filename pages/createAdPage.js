@@ -17,7 +17,6 @@ export class CreateAdPage extends BasePage {
     this.photoError = this.form.locator('[data-marker="photo-error"]');
     this.priceError = this.form.locator('[data-marker="price-error"]');
     this.quantityError = this.form.locator('[data-marker="quantity-error"]');
-    this.loginHeading = page.getByRole('heading', { name: 'Вход в аккаунт', exact: true });
   }
 
   async open() {

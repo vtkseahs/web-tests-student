@@ -3,9 +3,9 @@ import { CatalogPage } from '../../pages/catalogPage.js';
 import { FavoritesPage } from '../../pages/favoritesPage.js';
 
 async function checkFavorite(favorites, ad) {
-  await expect(favorites.title(ad.id)).toHaveText(ad.title);
-  await expect(favorites.title(ad.id)).toBeVisible();
-  await expect(favorites.heart(ad.id)).toHaveAttribute('aria-pressed', 'true');
+  await expect(favorites.cards.title(ad.id)).toHaveText(ad.title);
+  await expect(favorites.cards.title(ad.id)).toBeVisible();
+  await expect(favorites.cards.heart(ad.id)).toHaveAttribute('aria-pressed', 'true');
 }
 
 test('у нового гостя избранное пустое', async ({ page }) => {
@@ -16,7 +16,7 @@ test('у нового гостя избранное пустое', async ({ page
   await expect(favorites.heading).toBeVisible();
   await expect(favorites.heading).toHaveText('Избранное');
   await expect(favorites.empty).toBeVisible();
-  await expect(favorites.cards).toHaveCount(0);
+  await expect(favorites.cards.all).toHaveCount(0);
 });
 
 test('добавление объявления в избранное из каталога', async ({ page, prepareAd }) => {
@@ -27,7 +27,7 @@ test('добавление объявления в избранное из ка�
 
   await catalog.addToFavorites(ad);
 
-  await expect(catalog.heart(ad.id)).toHaveAttribute('aria-pressed', 'true');
+  await expect(catalog.cards.heart(ad.id)).toHaveAttribute('aria-pressed', 'true');
   await favorites.open();
   await checkFavorite(favorites, ad);
 });
@@ -41,7 +41,7 @@ test('избранное сохраняется после обновления 
   await favorites.open();
   await checkFavorite(favorites, ad);
 
-  await page.reload();
+  await favorites.reload();
 
   await checkFavorite(favorites, ad);
 });
@@ -55,14 +55,14 @@ test('удаление из избранного снимает сердечко
   await favorites.open();
   await checkFavorite(favorites, ad);
 
-  await favorites.heart(ad.id).click();
+  await favorites.remove(ad.id);
 
-  await expect(favorites.card(ad.id)).toHaveCount(0);
+  await expect(favorites.cards.byId(ad.id)).toHaveCount(0);
   await expect(favorites.empty).toBeVisible();
-  await expect(favorites.cards).toHaveCount(0);
+  await expect(favorites.cards.all).toHaveCount(0);
   await catalog.open();
   await catalog.search(ad.title);
-  await expect(catalog.heart(ad.id)).toHaveAttribute('aria-pressed', 'false');
+  await expect(catalog.cards.heart(ad.id)).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('поиск без совпадений и очистка поиска в избранном', async ({ page, prepareAd }) => {
@@ -74,17 +74,17 @@ test('поиск без совпадений и очистка поиска в �
   await catalog.addToFavorites(first);
   await catalog.addToFavorites(second);
   await favorites.open();
-  await expect(favorites.cards).toHaveCount(2);
+  await expect(favorites.cards.all).toHaveCount(2);
   await checkFavorite(favorites, first);
   await checkFavorite(favorites, second);
 
-  await favorites.search('Холодильник');
+  await favorites.filterByTitle('Холодильник');
 
   await expect(favorites.empty).toBeVisible();
-  await expect(favorites.cards).toHaveCount(0);
+  await expect(favorites.cards.all).toHaveCount(0);
 
-  await favorites.search('');
-  await expect(favorites.cards).toHaveCount(2);
+  await favorites.clearSearch();
+  await expect(favorites.cards.all).toHaveCount(2);
   await checkFavorite(favorites, first);
   await checkFavorite(favorites, second);
 });

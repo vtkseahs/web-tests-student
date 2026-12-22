@@ -1,24 +1,11 @@
-import { MainPage } from './mainPage.js';
+import { BasePage } from './basePage.js';
+import { AdCards } from '../components/adCards.js';
 
-export class CatalogPage extends MainPage {
+export class CatalogPage extends BasePage {
   constructor(page) {
     super(page);
     this.searchInput = page.locator('[data-marker="search-input"]');
-    this.cards = page.locator('[data-marker="advertisement-card"]');
-    this.myAdsLink = page.locator('[data-marker="my-ads-dropdown-link"]');
-    this.myAds = page.locator('[data-marker="my-ads-grid"]');
-  }
-
-  card(id) {
-    return this.cards.filter({ has: this.page.locator(`a[href="/advertisements/${id}"]`) });
-  }
-
-  title(id) {
-    return this.card(id).locator('[data-marker="ad-card-title"]');
-  }
-
-  heart(id) {
-    return this.card(id).locator('[data-marker="favorite-button"]');
+    this.cards = new AdCards(page);
   }
 
   async search(title) {
@@ -40,11 +27,6 @@ export class CatalogPage extends MainPage {
 
   async addToFavorites(ad) {
     await this.search(ad.title);
-    await this.heart(ad.id).click();
-  }
-
-  async openMyAds() {
-    await this.userMenu.click();
-    await this.myAdsLink.click();
+    await this.cards.toggleFavorite(ad.id);
   }
 }

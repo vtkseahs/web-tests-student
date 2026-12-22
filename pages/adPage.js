@@ -12,4 +12,8 @@ export class AdPage extends BasePage {
   photo(title) {
     return this.page.locator('[data-marker="ad-detail-page"]').getByRole('img', { name: title });
   }
+
+  async photoWidth(title) {
+    return this.photo(title).evaluate(img => img.naturalWidth);
+  }
 }
